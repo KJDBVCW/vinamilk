@@ -1,10 +1,48 @@
 from django.db import models
+from django.conf import settings
+from django.contrib.auth import get_user_model
 
+User = get_user_model()
 # Create your models here.
+class Category(models.Model):
+    name = models.CharField(max_length=100, unique=True)
+
+    slug = models.SlugField(
+        max_length=120,
+        unique=True
+    )
+
+    image = models.URLField(blank=True)
+
+    icon = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    color = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    text_color = models.CharField(
+        max_length=20,
+        blank=True
+    )
+
+    is_active = models.BooleanField(default=True)
+
+    def __str__(self):
+        return self.name
 
 class Product(models.Model):
     name = models.CharField(max_length=255)
-    category = models.CharField(max_length=100)
+    category = models.ForeignKey(
+        Category,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="products"
+    )
     
     brand = models.CharField(max_length=100)
 
@@ -32,6 +70,27 @@ class Product(models.Model):
 
     stock = models.PositiveIntegerField(default=0)
 
+    min_stock = models.PositiveIntegerField(
+        default=10
+    )
+
+    unit = models.CharField(
+        max_length=20,
+        default="hộp"
+    )
+
+    STATUS_CHOICES = [
+        ("active", "Đang bán"),
+        ("inactive", "Ngừng bán"),
+        ("out_of_stock", "Hết hàng"),
+    ]
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="active"
+    )
+
     description = models.TextField(blank=True)
 
     image = models.URLField(blank=True)
@@ -58,6 +117,24 @@ class Product(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.name
+
+class Review(models.Model):
+    product = models.ForeignKey(
+        Product,
+        on_delete=models.CASCADE,
+        related_name="reviews"
+    )
+
+    name = models.CharField(max_length=100)
+
+    rating = models.IntegerField()
+
+    comment = models.TextField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return self.name
